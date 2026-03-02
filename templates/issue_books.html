@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <h2>All Issued Books</h2>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Record ID</th>
+                    <th>Student Name</th>
+                    <th>Book Title</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for record in issued_records %}
+                {% set overdue_days = (today - record.due_date).days if record.status == 'Issued' and record.due_date <
+                    today else 0 %} <tr class="{% if overdue_days > 0 %}table-danger{% endif %}">
+                    <td>{{ record.id }}</td>
+                    <td>{{ record.user.name }}</td>
+                    <td>{{ record.book.title }}</td>
+                    <td>{{ record.issue_date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ record.due_date.strftime('%Y-%m-%d') }}</td>
+                    <td>
+                        {% if record.status == 'Issued' %}
+                        <span class="badge bg-warning text-dark">Issued</span>
+                        {% if overdue_days > 0 %}
+                        <br><small class="text-danger fw-bold">Fine: ${{ overdue_days }}</small>
+                        {% endif %}
+                        {% else %}
+                        <span class="badge bg-success">Returned ({{ record.return_date.strftime('%Y-%m-%d') }})</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if record.status == 'Issued' %}
+                        <form action="{{ url_for('admin_return_book', issue_id=record.id) }}" method="POST"
+                            class="d-inline" onsubmit="return confirm('Mark this book as returned by the student?');">
+                            <button type="submit" class="btn btn-sm btn-primary">Mark Returned</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center">No books have been issued yet.</td>
+                    </tr>
+                    {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
